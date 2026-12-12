@@ -32,3 +32,9 @@ This repository stores development guides, architecture roadmaps, boot-arg refer
 - [reports/SHENG_MC120_OPTIMIZATION_REPORT.md](reports/SHENG_MC120_OPTIMIZATION_REPORT.md): `sheng` Minecraft R1–R12 locally verified optimization report (four-repo commits, static and `5.6 m/s` dynamic forest measurements, 3K tests, negative results, and safety boundaries; pending upstream)
 - [reports/TestTodo.md](reports/TestTodo.md): Earlier `sheng` 8 GiB NativeGPU R1–R16 on-device snapshot and acceptance checklist (boot memory reclamation, system memory reduction, ShaderCache gate, 120 Hz/Chrome liquid-glass, and historical Minecraft R11–R16)
 - [reports/2PRs_TodoList.md](reports/2PRs_TodoList.md): Per-group verification and upstream merge checklist for the 28 locally integrated PRs (baseline 2026-12-02)
+
+## `violin/` — XRING O1 / Immortalis-G925 MC16 Native Mali Metal & Display Stack
+
+- [violin/README.md](violin/README.md): XRING O1 / Immortalis-G925 MC16 (`PAN_ARCH=13`) hardware baseline, `NativeMaliMetalV2` layered architecture, multi-repo ownership, and confirmed negative results (`PRJ-067`..`PRJ-070`, `38.4→24.0 MHz` timebase, `locationd`)
+- [violin/TODO_TRACKER.md](violin/TODO_TRACKER.md): `violin` open-source progress tracker with separated build / unit-test / on-device verification status and next priorities
+- [violin/VIOLIN_WAVE2_BRINGUP_REPORT_2026-12-12.md](violin/VIOLIN_WAVE2_BRINGUP_REPORT_2026-12-12.md): 2026-12-12 Wave 2 4-repo open-source staging, Format 2 validation, and historical on-device snapshot

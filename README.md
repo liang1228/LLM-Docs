@@ -32,3 +32,9 @@
 - [reports/SHENG_MC120_OPTIMIZATION_REPORT.md](reports/SHENG_MC120_OPTIMIZATION_REPORT.md)：`sheng` Minecraft R1–R12 本地实机优化报告（四仓本地提交、静态与 `5.6 m/s` 动态森林结果、3K 测试、负结果与安全边界；待合入上游）
 - [reports/TestTodo.md](reports/TestTodo.md)：此前 `sheng` 8 GiB NativeGPU R1–R16 实机快照与总验收清单（启动内存回收、系统内存压降、ShaderCache 门禁、120 Hz/Chrome 液态玻璃与历史 Minecraft R11–R16）
 - [reports/2PRs_TodoList.md](reports/2PRs_TodoList.md)：28 PR 本地整合验收与上游合并逐组核对清单（基线 2026-12-02）
+
+## `violin/` — XRING O1 / Immortalis-G925 MC16 原生 Mali Metal 与显示栈
+
+- [violin/README.md](violin/README.md)：XRING O1 / Immortalis-G925 MC16（`PAN_ARCH=13`）硬件基线、`NativeMaliMetalV2` 分层架构、五仓分工与已确认负结果（`PRJ-067`..`PRJ-070`、`38.4→24.0 MHz` timebase、`locationd` 等）
+- [violin/TODO_TRACKER.md](violin/TODO_TRACKER.md)：`violin` 四仓开源化进度、分项验证矩阵（构建 / 单测 / 实机）与后续优先项
+- [violin/VIOLIN_WAVE2_BRINGUP_REPORT_2026-12-12.md](violin/VIOLIN_WAVE2_BRINGUP_REPORT_2026-12-12.md)：2026-12-12 Wave 2 四仓开源收口、Format 2 官方校验与历史实机快照
