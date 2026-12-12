@@ -1,34 +1,32 @@
-# Docs Index
+# `violin` (XRING O1 / Xiaomi Pad 7S Pro) UniXNU LLM-Docs
 
 > **Language**: [简体中文](../README.md) | English
 
-This repository stores development guides, architecture roadmaps, boot-arg references, verification reports, source audits, and native driver design plans for the `sheng` graphics and display stack.
+This repository hosts the bilingual architecture notes, native Mali Metal V2 contracts, platform boot-args/invariants, verification snapshots, and contributor guidelines for **Xiaomi Pad 7S Pro (`violin` / `O81A` / Xiaomi `XRING O1` / ARM Immortalis-G925 MC16)** under UniXNU Format 2 (following [`UniXNU/LLM-Docs`](https://github.com/UniXNU/LLM-Docs) documentation standards).
 
 > [!IMPORTANT]
-> Any PR to `UniXNU` touching the GPU or display stack must stay in `Draft` (never marked `Ready for Review`) until self-tested and passed by an Agent or human developer, and must update progress in this repository with cross-links between the code PR and the `LLM-Docs` PR. Read [CONTRIBUTING.md](CONTRIBUTING.md) before starting work or opening a PR (covers the PR `Draft` gate, pre-work search, file ownership, evidence separation, negative-result recording, sanitization, and pre-submission checks).
+> Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening GPU or kernel PRs: keep PRs in `Draft` until self-tested, separate progress status from per-scope verification (build / unit test / on-device), archive negative results, and enforce strict sanitization.
+> For optional upstream PRs to `UniXNU/LLM-Docs`, the clean upstream-based branch [`docs/violin-mali-metal`](https://github.com/liang1228/LLM-Docs/tree/docs/violin-mali-metal) is preserved separately.
 
-## `m2v/` — `metal2vulkan` / `AdrenoMetal` / `Turnip` / `Adreno740` / `GopFramebuffer`
+## Companion Repositories (`liang1228/*`)
 
-- [m2v/GPU_DEVELOPMENT_GUIDE.md](m2v/GPU_DEVELOPMENT_GUIDE.md): Performance analysis, 8 GiB memory governance, second-pass source review focus areas, cross-platform build checks, multi-repo merge order, and common troubleshooting
-- [m2v/GPU_ARCHITECTURE_AND_ROADMAP.md](m2v/GPU_ARCHITECTURE_AND_ROADMAP.md): P0–P3 and Phase 2 optimization roadmap, gating methodology, C2 `CAMetalLayer` 3-frame stall root cause, 3-stage direct-scanout pipeline, `3D-0` / `P0-B1`, and system-wide 120 Hz unlock
-- [m2v/NATIVE_HOTPATH_ROADMAP.md](m2v/NATIVE_HOTPATH_ROADMAP.md): `m2v` pipeline high-ROI incremental native-ization roadmap (N0–N4): cold/hot split, frontend POD batched FFI, pass fusion/GMEM, BO reuse, and in-Turnip native 2D executor contracts
-- [m2v/GPU_BOOT_ARGS_REFERENCE.md](m2v/GPU_BOOT_ARGS_REFERENCE.md): Upstream and locally integrated graphics, display, CPU/GPU DVFS/thermal, and scheduler boot-args, defaults, rollback behavior, and `NativeMetal` process environment variables
-- [m2v/M2V_GPU_REPORT_2026-11-29.md](m2v/M2V_GPU_REPORT_2026-11-29.md): Consolidated report covering M1–M5.2 GPU 120 Hz optimization, M5–M8 targeted fixes, post-`m52` increments, and the 7-repo upstream merge
-- [m2v/GPU_SOURCE_AUDIT_2026-11-29.md](m2v/GPU_SOURCE_AUDIT_2026-11-29.md): Pre-merge source audit across 7 repositories and Chrome 158 TestUFO sparse-sampling pixel-coordinate proof
-- [m2v/TODO_TRACKER.md](m2v/TODO_TRACKER.md): Progress tracker for M1–M9, Phase 4 N0–N4 incremental native-ization, boot memory reclamation, and pending hardware checks
-- [m2v/UKE_GENSHIN_UPSTREAM_REVIEW.md](m2v/UKE_GENSHIN_UPSTREAM_REVIEW.md): Uke Genshin Impact upstream review — dependencies, verification, and publication gates for correctness fixes, copy optimization, and experimental split-DS paths
+| Repository | Role | Verified `main` Commit |
+| --- | --- | --- |
+| [`liang1228/UniXNU-violin`](https://github.com/liang1228/UniXNU-violin) | Format 2 board repo (`board.toml`, `feeds.toml`, `porting.toml`, DTS, Audio HAL, userspace tools, `unixnu` topic) | `177ab746bd` |
+| [`liang1228/UniXNU-xring-o1-common`](https://github.com/liang1228/UniXNU-xring-o1-common) | Shared XRING O1 SoC kernel drivers (12 driver groups + 35 Host TDD suites) & XNU patches `01`..`04` | `9fb8bdd7cf` |
+| [`liang1228/NativeMaliMetal`](https://github.com/liang1228/NativeMaliMetal) | Standalone native Darwin `arm64e` Mali CSF v13 Metal V2 compiler & runtime (folded `v3.2`, zero runtime Vulkan dep) | `ad0d5848f7` |
+| [`liang1228/uefi-violin`](https://github.com/liang1228/uefi-violin) | 11.75 GiB Bank 1 EDK II (`ViolinPkg`) firmware, VNPDISK2 IEEE CRC-32, XHEE Hyplog & offline charger guard | `3d3c271134` |
+| [`liang1228/UniXNU-usb-mirror`](https://github.com/liang1228/UniXNU-usb-mirror) | USB-C live screen mirroring, serial telemetry & reverse input control (`modules/usb-mirror` submodule) | `main` |
 
-## `native-metal/` — Native `Metal → Adreno 740` Long-Term Architecture
+## `native-mali-metal/` — Native `Metal → Immortalis-G925 (CSF v13)` Architecture & Tracker
 
-- [native-metal/README.md](native-metal/README.md): Measured Adreno 740 hardware baseline and ceilings, BusyBox + Rust + C++ PM4 architecture split, 7 engineering contracts, Milestone 0 / Phase 1–6 roadmap, and 3-tier 120 Hz acceptance criteria
-- [native-metal/TODO_TRACKER.md](native-metal/TODO_TRACKER.md): Current `NativeMetal` progress, merge status, confirmed negative results, and verification report entry points
-- [native-metal/SHENG_120FPS_ROADMAP.md](native-metal/SHENG_120FPS_ROADMAP.md): Remaining 15 proposals, standalone prototype, and qualification gates for sustained `≥118 FPS` and native 3K `≥90 FPS` Minecraft on `sheng`
-- [native-metal/MACOS_METAL_BUNDLE_CONTRACT.md](native-metal/MACOS_METAL_BUNDLE_CONTRACT.md): macOS 27.3 `arm64e` standalone Metal Bundle discovery and signing contract, private SPI list, kernel ABI, Vulkan-free shader compilation chain, and Rust PAC symbol remapping
-- [native-metal/M2V_REFERENCE_BASELINE.md](native-metal/M2V_REFERENCE_BASELINE.md): Measured `m2v` performance, CPU breakdown, memory/BO, app compatibility, and 120 Hz system pitfall reference baseline for NativeGPU development
-- [native-metal/NATIVE_METAL_BRINGUP_REPORT_2026-11-30.md](native-metal/NATIVE_METAL_BRINGUP_REPORT_2026-11-30.md): `NativeAdrenoMetalV2` `bot-debug` bringup and `nm01–nm04a` 120 Hz optimization report, code-review closure, and local CDC video recording usage
+- [native-mali-metal/README.md](native-mali-metal/README.md): XRING O1 / Immortalis-G925 MC16 (`PAN_ARCH=13`, `GPU_ID=0xd8300015`) baseline, `NativeMaliMetalV2.bundle` layered architecture, `.nmvalhall` v7/ABI 11 contract, `v3.2` optimizations, and confirmed negative results
+- [native-mali-metal/TODO_TRACKER.md](native-mali-metal/TODO_TRACKER.md): Separated progress vs build/unit-test/on-device verification matrix and next `macOS 27.3` / 120 Hz priorities
 
-## `reports/` — On-Device Verification and Integration Checklists
+## `platform/` — XRING O1 Boot-Args, Runtime Knobs & Hardware Invariants
 
-- [reports/SHENG_MC120_OPTIMIZATION_REPORT.md](reports/SHENG_MC120_OPTIMIZATION_REPORT.md): `sheng` Minecraft R1–R12 locally verified optimization report (four-repo commits, static and `5.6 m/s` dynamic forest measurements, 3K tests, negative results, and safety boundaries; pending upstream)
-- [reports/TestTodo.md](reports/TestTodo.md): Earlier `sheng` 8 GiB NativeGPU R1–R16 on-device snapshot and acceptance checklist (boot memory reclamation, system memory reduction, ShaderCache gate, 120 Hz/Chrome liquid-glass, and historical Minecraft R11–R16)
-- [reports/2PRs_TodoList.md](reports/2PRs_TodoList.md): Per-group verification and upstream merge checklist for the 28 locally integrated PRs (baseline 2026-12-02)
+- [platform/BOOT_ARGS_AND_INVARIANTS.md](platform/BOOT_ARGS_AND_INVARIANTS.md): Core `boot-args`, USB CDC `diag.*`/`knob.*`, 38.4→24.0 MHz virtual timebase, quad-woofer protection, `PRJ-067`..`PRJ-070`, TrustZone fences, and `boot_b` safety rules
+
+## `reports/` — Open-Source Staging & Verification Snapshots
+
+- [reports/VIOLIN_WAVE2_BRINGUP_REPORT_2026-12-12.md](reports/VIOLIN_WAVE2_BRINGUP_REPORT_2026-12-12.md): 2026-12-12 Wave 2 4-repo open-source release, Format 2 checks, green `Porting record` CI, and historical on-device reference metrics

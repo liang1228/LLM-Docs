@@ -1,34 +1,32 @@
-# Docs 目录索引
+# `violin`（XRING O1 / 小米平板 7S Pro）UniXNU LLM-Docs
 
 > **Language**: 简体中文 | [English](en/README.md)
 
-本目录存放 `sheng` 平台图形与显示栈的开发指南、架构路线、参数参考、测试报告、源码审计及原生驱动研究方案。
+本仓库存放 **小米平板 7S Pro（`violin` / `O81A` / 玄戒 `XRING O1` / ARM Immortalis-G925 MC16）** 的 UniXNU Format 2 图形栈、原生 Mali Metal V2、平台红线、启动参数参考、阶段验收报告与协作规范（沿用 [`UniXNU/LLM-Docs`](https://github.com/UniXNU/LLM-Docs) 双语与证据分级标准）。
 
 > [!IMPORTANT]
-> 向 `UniXNU` 提交 GPU 或显示栈相关 PR 时，未经 Agent 或人类开发者自行测试通过的 PR 一律保持 `Draft`、禁止转为 `Ready for Review`；且必须同步更新本仓库进度并在代码 PR 与 `LLM-Docs` PR 中互链。开工前与提 PR 前请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)（包含 PR `Draft` 门禁、开发前检索、文件职责、证据分级、负结果记录、脱敏与提交检查清单）。
+> 提交图形或内核驱动 PR 前请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)：未经 Agent 或人类开发者实际自测通过前保持 `Draft`、状态与分项验证（构建 / 单测 / 实机）分离记录、强制归档负结果与严格脱敏。
+> 如需向官方 `UniXNU/LLM-Docs` 提交上游 PR，本仓库已保留基于上游 `main` 的独立分支 [`docs/violin-mali-metal`](https://github.com/liang1228/LLM-Docs/tree/docs/violin-mali-metal)。
 
-## `m2v/` — `metal2vulkan` / `AdrenoMetal` / `Turnip` / `Adreno740` / `GopFramebuffer`
+## 关联仓库总览（`liang1228/*`）
 
-- [m2v/GPU_DEVELOPMENT_GUIDE.md](m2v/GPU_DEVELOPMENT_GUIDE.md)：性能分析、8 GiB 内存治理、二次源码审查重点、跨平台构建验证、多仓合并顺序与常见故障定位指南
-- [m2v/GPU_ARCHITECTURE_AND_ROADMAP.md](m2v/GPU_ARCHITECTURE_AND_ROADMAP.md)：P0–P3 与阶段二优化路线、门禁方法、C2 `CAMetalLayer` 三帧卡死根因、3 级直扫流水线、`3D-0` / `P0-B1` 与系统 120 Hz 解锁说明
-- [m2v/NATIVE_HOTPATH_ROADMAP.md](m2v/NATIVE_HOTPATH_ROADMAP.md)：`m2v` 链路高 ROI 渐进原生化路线（N0–N4）：冷热分离、前端 POD 批量跨 FFI、Pass 融合/GMEM、BO 复用与 Turnip 内置原生 2D 执行器契约
-- [m2v/GPU_BOOT_ARGS_REFERENCE.md](m2v/GPU_BOOT_ARGS_REFERENCE.md)：上游与本地集成版本的图形、显示、CPU/GPU 调频温控及调度启动参数、默认值、回退方式与 `NativeMetal` 进程环境变量参考
-- [m2v/M2V_GPU_REPORT_2026-11-29.md](m2v/M2V_GPU_REPORT_2026-11-29.md)：M1–M5.2 GPU 120 Hz 优化、M5–M8 专项修复、Post-`m52` 增量与 7 仓上游合并汇总报告
-- [m2v/GPU_SOURCE_AUDIT_2026-11-29.md](m2v/GPU_SOURCE_AUDIT_2026-11-29.md)：7 仓上游合并前源码审计记录与 Chrome 158 TestUFO 稀疏采样像素坐标验证
-- [m2v/TODO_TRACKER.md](m2v/TODO_TRACKER.md)：M1–M9、阶段四 N0–N4 渐进原生化、内存回收与待实机验收项跟踪表
-- [m2v/UKE_GENSHIN_UPSTREAM_REVIEW.md](m2v/UKE_GENSHIN_UPSTREAM_REVIEW.md)：Uke 原神上游审查——独立正确性修复、复制优化及实验路径的依赖、验证与发布门禁
+| 仓库 | 职责 | 当前已验证 `main` 提交 |
+| --- | --- | --- |
+| [`liang1228/UniXNU-violin`](https://github.com/liang1228/UniXNU-violin) | Format 2 主设备仓（`board.toml`、`feeds.toml`、`porting.toml`、DTS、Audio HAL、用户态工具，`unixnu` topic） | `177ab746bd` |
+| [`liang1228/UniXNU-xring-o1-common`](https://github.com/liang1228/UniXNU-xring-o1-common) | XRING O1 共享 SoC 内核驱动（12 组驱动 + 35 项 Host TDD）与 XNU 补丁 `01`..`04` | `9fb8bdd7cf` |
+| [`liang1228/NativeMaliMetal`](https://github.com/liang1228/NativeMaliMetal) | 独立原生 Darwin `arm64e` Mali CSF v13 Metal V2 编译器与运行时（折叠 `v3.2`，零 Vulkan 运行时依赖） | `ad0d5848f7` |
+| [`liang1228/uefi-violin`](https://github.com/liang1228/uefi-violin) | 11.75 GiB Bank 1 EDK II (`ViolinPkg`) 固件、VNPDISK2 IEEE CRC-32、XHEE Hyplog 与离线充电保护 | `3d3c271134` |
+| [`liang1228/UniXNU-usb-mirror`](https://github.com/liang1228/UniXNU-usb-mirror) | USB-C 实时画面镜像、串口日志流与远程反向控制（作为 `modules/usb-mirror` 子模块挂载） | `main` |
 
-## `native-metal/` — 原生 `Metal → Adreno 740` 长期研究方案
+## `native-mali-metal/` — 原生 `Metal → Immortalis-G925 (CSF v13)` 架构与进度
 
-- [native-metal/README.md](native-metal/README.md)：Adreno 740 实测硬件基线与上限、BusyBox + Rust + C++ PM4 架构分工、7 项工程契约、Milestone 0 / Phase 1–6 路线与 120 Hz 三档验收标准
-- [native-metal/TODO_TRACKER.md](native-metal/TODO_TRACKER.md)：`NativeMetal` 当前进度、合入状态、已确认负结果与实测报告入口
-- [native-metal/SHENG_120FPS_ROADMAP.md](native-metal/SHENG_120FPS_ROADMAP.md)：`sheng` Minecraft 持续 `≥118 FPS`、原生 3K `≥90 FPS` 的剩余 15 项提案、独立原型与验收条件
-- [native-metal/MACOS_METAL_BUNDLE_CONTRACT.md](native-metal/MACOS_METAL_BUNDLE_CONTRACT.md)：macOS 27.3 `arm64e` 原生 Metal Bundle 发现与签名契约、私有 SPI 清单、内核 ABI、无 Vulkan 着色器编译链与 Rust PAC 符号重映射
-- [native-metal/M2V_REFERENCE_BASELINE.md](native-metal/M2V_REFERENCE_BASELINE.md)：`m2v` 阶段实测性能、CPU 拆解、内存/BO、应用兼容性与 120 Hz 系统避坑参考基线（NativeGPU 推进对照用）
-- [native-metal/NATIVE_METAL_BRINGUP_REPORT_2026-11-30.md](native-metal/NATIVE_METAL_BRINGUP_REPORT_2026-11-30.md)：`NativeAdrenoMetalV2` `bot-debug` 点亮与 `nm01–nm04a` 120 Hz 优化报告、代码审查闭环及本地 CDC 视频录制工具用法
+- [native-mali-metal/README.md](native-mali-metal/README.md)：XRING O1 / Immortalis-G925 MC16（`PAN_ARCH=13`、`GPU_ID=0xd8300015`）硬件基线、`NativeMaliMetalV2.bundle` 分层架构、`.nmvalhall` v7/ABI 11 契约、`v3.2` 优化与已确认负结果
+- [native-mali-metal/TODO_TRACKER.md](native-mali-metal/TODO_TRACKER.md)：四仓进度状态与分项验证（构建 / 单测 / 实机）跟踪表、后续 `macOS 27.3` 与 120 Hz 优先项
 
-## `reports/` — 实机验收与整合清单
+## `platform/` — XRING O1 启动参数、运行时旋钮与硬件红线
 
-- [reports/SHENG_MC120_OPTIMIZATION_REPORT.md](reports/SHENG_MC120_OPTIMIZATION_REPORT.md)：`sheng` Minecraft R1–R12 本地实机优化报告（四仓本地提交、静态与 `5.6 m/s` 动态森林结果、3K 测试、负结果与安全边界；待合入上游）
-- [reports/TestTodo.md](reports/TestTodo.md)：此前 `sheng` 8 GiB NativeGPU R1–R16 实机快照与总验收清单（启动内存回收、系统内存压降、ShaderCache 门禁、120 Hz/Chrome 液态玻璃与历史 Minecraft R11–R16）
-- [reports/2PRs_TodoList.md](reports/2PRs_TodoList.md)：28 PR 本地整合验收与上游合并逐组核对清单（基线 2026-12-02）
+- [platform/BOOT_ARGS_AND_INVARIANTS.md](platform/BOOT_ARGS_AND_INVARIANTS.md)：核心 `boot-args`、USB CDC `diag.*`/`knob.*`、38.4→24.0 MHz 虚拟 Timebase、4 低音保护、`PRJ-067`..`PRJ-070`、TrustZone 围栏与 `boot_b` 安全刷写红线
+
+## `reports/` — 开源收口与验证快照
+
+- [reports/VIOLIN_WAVE2_BRINGUP_REPORT_2026-12-12.md](reports/VIOLIN_WAVE2_BRINGUP_REPORT_2026-12-12.md)：2026-12-12 Wave 2 四仓开源收口、Format 2 官方校验、GitHub Actions `Porting record` 绿灯与历史实机参考快照
