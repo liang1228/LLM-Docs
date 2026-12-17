@@ -4,7 +4,7 @@
 
 This document records the native Metal graphics stack (`NativeMaliMetalV2.bundle`), `XringMaliCsf` kernel driver, 120 Hz display/audio/power contracts, and confirmed negative results for Xiaomi Pad 7S Pro (`violin` / `O81A` / Xiaomi `XRING O1`, ARM **Immortalis-G925 MC16**, `PAN_ARCH=13`, `GPU_ID=0xd8300015`, `3200×2136 @ 120 Hz`, `iPadOS 27.0.1 24A446` `arm64e`).
 
-See [TODO_TRACKER.md](TODO_TRACKER.md) for separated progress/verification tracking and [../reports/VIOLIN_WAVE2_BRINGUP_REPORT_2026-12-12.md](../reports/VIOLIN_WAVE2_BRINGUP_REPORT_2026-12-12.md) for the sanitized Wave 2 verification snapshot.
+See [TODO_TRACKER.md](TODO_TRACKER.md) for separated progress/verification tracking, [../reports/VIOLIN_WAVE3_BRINGUP_REPORT_2026-12-18.md](../reports/VIOLIN_WAVE3_BRINGUP_REPORT_2026-12-18.md) for the Wave 3 verification snapshot, and [../reports/VIOLIN_WAVE2_BRINGUP_REPORT_2026-12-12.md](../reports/VIOLIN_WAVE2_BRINGUP_REPORT_2026-12-12.md) for the earlier Wave 2 baseline.
 
 ## 1. Hardware Contract & Measured Baseline
 
@@ -23,16 +23,16 @@ See [TODO_TRACKER.md](TODO_TRACKER.md) for separated progress/verification track
 ```text
 iPadOS 27.0.1 (arm64e) Userspace
   └─ liang1228/NativeMaliMetal (NativeMaliMetalV2.bundle)
-       ├─ objc/NativeMaliMetalV2/   ObjC++ Metal frontend (128-entry / 192 MiB OOM-aware IOSurface LRU)
-       ├─ runtime/                  Command planner, large-BO pool (6×96 MiB), dual-row 4:2:0 NEON YCbCr
+       ├─ objc/NativeMaliMetalV2/   ObjC++ Metal frontend (128-entry / 192 MiB OOM-aware IOSurface LRU, P1 smoothness & M1/M2 de-flicker)
+       ├─ runtime/                  Command planner, large-BO pool (6×96 MiB), 1 MiB WC small-buffer slab, Defect A2 queue sync, dual-row NEON YCbCr
        ├─ cache/                    .nmvalhall pipeline cache (v7 / ABI 11)
-       ├─ csf-mali/                 Mali CSF v13 command stream emitter (audited with libpandecode-arch-v13)
-       └─ compiler/ + air-to-nir/   Apple AIR / .metallib -> NIR -> Mali Valhall v13
+       ├─ csf-mali/                 Mali CSF v13 command stream emitter (audited with libpandecode-arch-v13, 11/11 Host TDD)
+       └─ compiler/ + air-to-nir/   Apple AIR / .metallib -> NIR -> Mali Valhall v13 (incl. 360° portrait blit rotation)
                  │
-                 ▼ (XringMaliCsf wire ABI / IOConnectMapMemory64 0x401u WC)
+                 ▼ (XringMaliCsf wire ABI / IOConnectMapMemory64 0x401u WC + SH_INNER_MEMORY)
 XNU arm64e Kernel
-  ├─ liang1228/UniXNU-xring-o1-common  XringMaliCsf, XringUfs, XringAudio v1.6, XringWifi/Bt/Sensors/VCodec/Power/Perf + XNU patches 01..04
-  └─ liang1228/UniXNU-violin           Format 2 board.toml / feeds.toml / dts / porting.toml / Audio HAL / userspace diagnostics
+  ├─ liang1228/UniXNU-xring-o1-common  XringMaliCsf v2.6b, XringUfs, XringAudio v1.6, XringWifi/Bt v2.7a/Sensors v2.4/VCodec v2.6/Perf v2.7 + XNU patches 01..10
+  └─ liang1228/UniXNU-violin           Format 2 board.toml / feeds.toml / dts / porting.toml / Audio HAL / perf-suite & diagnostics
                  │
                  ▼ (11.75 GiB Bank 1 + VNPDISK2 IEEE CRC-32 + XHEE Hyplog)
 UEFI Firmware
@@ -53,11 +53,11 @@ UEFI Firmware
 | TrustZone MMIO Fences | Touching physical `dwuart3@0xEC118000` or `UFS_SECURITY@0x0CC` triggers `ESR=0x96000010` external abort | Keep physical UART3 disabled (use dual-ring `ramoops` + USB CDC); never touch `0x0CC` |
 | Flashing Safety Boundary | `EDK2-XRING` removes `fastboot boot` | Flash inactive `boot_b` only with verified stock `boot_b` backup; never touch `boot_a`, `vendor_boot_a`, `xhee_a/b`, or GPT |
 
-## 4. Companion Open-Source Repositories (Published Public Commits)
+## 4. Companion Open-Source Repositories (Wave 3.0a..3.0i Locally Verified Commits)
 
 | Org / Repo | Status | Locally Verified Commit SHA |
 | --- | --- | --- |
-| `liang1228/uefi-violin` | Published on `main` | `3d3c271134112473363ab51a3f62996f451a2383` |
-| `liang1228/UniXNU-xring-o1-common` | Published on `main` | `9fb8bdd7cfe299d5a22e6126dcf82cacd4525fe0` |
-| `liang1228/NativeMaliMetal` | Created & published on `main` | `ad0d5848f782250ebacef237d307bdb4a46cbe42` |
-| `liang1228/UniXNU-violin` | Published with `unixnu` topic & green `Porting record` CI | `177ab746bd5a514edd3bf613ae658d896841c425` |
+| `liang1228/uefi-violin` | Published on `main` (unchanged in Wave 3) | `3d3c271134112473363ab51a3f62996f451a2383` |
+| `liang1228/UniXNU-xring-o1-common` | Locally verified & committed on `main` (Wave 3.0i) | `e0a326f57aad388505d33d65205cf6815718e444` |
+| `liang1228/NativeMaliMetal` | Locally verified & committed on `main` (Wave 3.0h) | `a353fdb9656be66bffd669381cb12099e7bcc1c0` |
+| `liang1228/UniXNU-violin` | Locally verified & committed on `main` (`Porting record` 14/14 pass) | `7d5224d649f1add18b41a8dd5e268463e3717e48` |

@@ -4,7 +4,7 @@
 
 本文档记录小米平板 7S Pro（`violin` / `O81A` / 玄戒 `XRING O1`，ARM **Immortalis-G925 MC16**，`PAN_ARCH=13`，`GPU_ID=0xd8300015`，`3200×2136 @ 120 Hz`，`iPadOS 27.0.1 24A446` `arm64e`）的原生 Metal 图形栈（`NativeMaliMetalV2.bundle`）、`XringMaliCsf` 内核驱动、120 Hz 显示/音频/电源契约及已确认负结果。
 
-当前进度、分项验证结果与待办事项见 [TODO_TRACKER.md](TODO_TRACKER.md)，阶段实机与主机验证快照见 [../reports/VIOLIN_WAVE2_BRINGUP_REPORT_2026-12-12.md](../reports/VIOLIN_WAVE2_BRINGUP_REPORT_2026-12-12.md)。
+当前进度、分项验证结果与待办事项见 [TODO_TRACKER.md](TODO_TRACKER.md)，Wave 3 实机与主机验证快照见 [../reports/VIOLIN_WAVE3_BRINGUP_REPORT_2026-12-18.md](../reports/VIOLIN_WAVE3_BRINGUP_REPORT_2026-12-18.md)（早期 Wave 2 基线见 [../reports/VIOLIN_WAVE2_BRINGUP_REPORT_2026-12-12.md](../reports/VIOLIN_WAVE2_BRINGUP_REPORT_2026-12-12.md)）。
 
 ## 1. 硬件契约与实测基线
 
@@ -23,16 +23,16 @@
 ```text
 iPadOS 27.0.1 (arm64e) 用户态
   └─ liang1228/NativeMaliMetal (NativeMaliMetalV2.bundle)
-       ├─ objc/NativeMaliMetalV2/   ObjC++ Metal 前端（128 项 / 192 MiB OOM 感知 IOSurface LRU）
-       ├─ runtime/                  命令计划层、大 BO 回收池（6×96 MiB）、双行 4:2:0 NEON YCbCr
+       ├─ objc/NativeMaliMetalV2/   ObjC++ Metal 前端（128 项 / 192 MiB OOM 感知 IOSurface LRU、P1 流畅度与 M1/M2 去闪）
+       ├─ runtime/                  命令计划层、大 BO 回收池（6×96 MiB）、1 MiB WC 小缓冲 slab、Defect A2 队列同步、双行 NEON YCbCr
        ├─ cache/                    .nmvalhall 管线缓存（v7 / ABI 11）
-       ├─ csf-mali/                 Mali CSF v13 命令流发射器（经 libpandecode-arch-v13 验证）
-       └─ compiler/ + air-to-nir/   Apple AIR / .metallib -> NIR -> Mali Valhall v13
+       ├─ csf-mali/                 Mali CSF v13 命令流发射器（经 libpandecode-arch-v13 验证，11/11 Host TDD）
+       └─ compiler/ + air-to-nir/   Apple AIR / .metallib -> NIR -> Mali Valhall v13（含 360° 竖屏 blit 旋转）
                  │
-                 ▼ (XringMaliCsf wire ABI / IOConnectMapMemory64 0x401u WC)
+                 ▼ (XringMaliCsf wire ABI / IOConnectMapMemory64 0x401u WC + SH_INNER_MEMORY)
 XNU arm64e 内核层
-  ├─ liang1228/UniXNU-xring-o1-common  XringMaliCsf、XringUfs、XringAudio v1.6、XringWifi/Bt/Sensors/VCodec/Power/Perf + XNU 补丁 01..04
-  └─ liang1228/UniXNU-violin           Format 2 board.toml / feeds.toml / dts / porting.toml / Audio HAL / 用户态诊断工具
+  ├─ liang1228/UniXNU-xring-o1-common  XringMaliCsf v2.6b、XringUfs、XringAudio v1.6、XringWifi/Bt v2.7a/Sensors v2.4/VCodec v2.6/Perf v2.7 + XNU 补丁 01..10
+  └─ liang1228/UniXNU-violin           Format 2 board.toml / feeds.toml / dts / porting.toml / Audio HAL / perf-suite 与用户态诊断工具
                  │
                  ▼ (11.75 GiB Bank 1 + VNPDISK2 IEEE CRC-32 + XHEE Hyplog)
 UEFI 引导层
@@ -53,11 +53,11 @@ UEFI 引导层
 | TrustZone 安全围栏寄存器 | 访问物理 `dwuart3@0xEC118000` 或 `UFS_SECURITY@0x0CC` 触发同步外部异常 `ESR=0x96000010` | 全程禁用物理 UART3（仅用双环 `ramoops` + USB CDC），禁止读取 `0x0CC` |
 | 刷机安全边界 | `EDK2-XRING` 已移除 `fastboot boot` | 仅允许在保留原厂 `boot_b` 完整备份后刷写非活动槽 `boot_b`，严禁触碰 `boot_a`、`vendor_boot_a`、`xhee_a/b` 或 GPT |
 
-## 4. 关联开源仓库与提交基线（已推送至公开远端）
+## 4. 关联开源仓库与提交基线（Wave 3.0a..3.0i 本地待推送 / 基准基线）
 
 | 组织 / 仓库 | 状态 | 本地已验证提交 SHA |
 | --- | --- | --- |
-| `liang1228/uefi-violin` | 已推送至 `main` | `3d3c271134112473363ab51a3f62996f451a2383` |
-| `liang1228/UniXNU-xring-o1-common` | 已推送至 `main` | `9fb8bdd7cfe299d5a22e6126dcf82cacd4525fe0` |
-| `liang1228/NativeMaliMetal` | 已新建公开仓并推送 | `ad0d5848f782250ebacef237d307bdb4a46cbe42` |
-| `liang1228/UniXNU-violin` | 已推送并添加 `unixnu` topic，`Porting record` CI 通过 | `177ab746bd5a514edd3bf613ae658d896841c425` |
+| `liang1228/uefi-violin` | 已推送至 `main`（Wave 3 无变更） | `3d3c271134112473363ab51a3f62996f451a2383` |
+| `liang1228/UniXNU-xring-o1-common` | Wave 3.0i 本地已验证并提交至 `main` | `e0a326f57aad388505d33d65205cf6815718e444` |
+| `liang1228/NativeMaliMetal` | Wave 3.0h 本地已验证并提交至 `main` | `a353fdb9656be66bffd669381cb12099e7bcc1c0` |
+| `liang1228/UniXNU-violin` | Wave 3.0i 本地已验证并提交至 `main`（`Porting record` 14 区全过） | `7d5224d649f1add18b41a8dd5e268463e3717e48` |
